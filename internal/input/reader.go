@@ -54,11 +54,12 @@ func (e *LoadError) Error() string {
 // supplier files were skipped; a partially readable input set is not fatal and
 // is reconciled from the rows that were read.
 func (r LoadResult) FatalError() error {
-	var fatal *LoadError
 	if len(r.Submissions) == 0 && len(r.Skipped) > 0 {
-		fatal = &LoadError{Skipped: r.Skipped}
+		return &LoadError{Skipped: r.Skipped}
 	}
-	return fatal
+	// Returning an untyped nil here matters: a nil *LoadError stored in the
+	// error interface would still compare as non-nil for every caller.
+	return nil
 }
 
 // Load reads every configured supplier file. Missing or unreadable files are
